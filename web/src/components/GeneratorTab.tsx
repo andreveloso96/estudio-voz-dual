@@ -33,6 +33,7 @@ import {
 } from "@/lib/api";
 import {
   ENGINE_META,
+  getEngineShortName,
   LANGUAGE_OPTIONS,
   type EngineId,
   type HealthResponse,
@@ -68,11 +69,13 @@ export function GeneratorTab({
   onOpenVoicesTab,
   onRefreshHealth,
 }: GeneratorTabProps) {
-  const [engine, setEngine] = useState<EngineId>("f5_ptbr");
+  const [engine, setEngine] = useState<EngineId>("chatterbox");
   const [language, setLanguage] = useState<LanguageCode>("pt");
   const [text, setText] = useState("");
   const [speed, setSpeed] = useState(1.0);
   const [paragraphPause, setParagraphPause] = useState(0.6);
+  const [exaggeration, setExaggeration] = useState(0.55);
+  const [cfgWeight, setCfgWeight] = useState(0.45);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeJob, setActiveJob] = useState<JobInfo | null>(null);
@@ -196,6 +199,8 @@ export function GeneratorTab({
         text: text.trim(),
         speed,
         paragraph_pause: paragraphPause,
+        exaggeration,
+        cfg_weight: cfgWeight,
       });
 
       localStorage.setItem(STORAGE_ACTIVE_JOB_KEY, res.job_id);
@@ -249,12 +254,12 @@ export function GeneratorTab({
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {(["f5_ptbr", "fish_15"] as EngineId[]).map((id) => {
+          {(["chatterbox", "xtts_v2"] as EngineId[]).map((id) => {
             const meta = ENGINE_META[id];
             const isSelected = engine === id;
             const isLoadedInVram = isOnline && health?.loaded_engine === id;
             const accentSelected =
-              id === "f5_ptbr"
+              id === "chatterbox"
                 ? "border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/20"
                 : "border-fuchsia-500 bg-fuchsia-500/10 ring-2 ring-fuchsia-500/20";
 
@@ -276,7 +281,7 @@ export function GeneratorTab({
                       <span className="text-sm font-semibold text-white">{meta.name}</span>
                       <span
                         className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          id === "f5_ptbr"
+                          id === "chatterbox"
                             ? "bg-indigo-500/20 text-indigo-300"
                             : "bg-fuchsia-500/20 text-fuchsia-300"
                         }`}
@@ -394,7 +399,7 @@ export function GeneratorTab({
                     Idioma do texto
                   </span>
                   <span className="text-[10px] text-zinc-500">
-                    Normalização &amp; Fish Speech
+                    PT-BR, ES e EN nativos
                   </span>
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -420,12 +425,6 @@ export function GeneratorTab({
                     );
                   })}
                 </div>
-                {language !== "pt" && engine === "f5_ptbr" && (
-                  <p className="mt-2 rounded-lg border border-fuchsia-500/25 bg-fuchsia-500/10 p-2 text-[11px] leading-snug text-fuchsia-200">
-                    Dica: para textos em <strong>{language.toUpperCase()}</strong> mantendo sua
-                    voz clonada, selecione o motor <strong>Fish Speech 1.5</strong> acima.
-                  </p>
-                )}
               </div>
 
               {/* Voice Selector */}
@@ -480,6 +479,64 @@ export function GeneratorTab({
                   </>
                 )}
               </div>
+
+              {/* Chatterbox Emotion & Pacing Controls */}
+              {engine === "chatterbox" && (
+                <div className="space-y-3.5 rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-3.5">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-indigo-200">
+                        <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                        Emoção / Dramaticidade
+                      </span>
+                      <span className="rounded-md bg-surface-950 px-2 py-0.5 font-mono font-semibold text-indigo-300">
+                        {exaggeration.toFixed(2)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.2}
+                      max={1.1}
+                      step={0.05}
+                      disabled={isJobRunning}
+                      value={exaggeration}
+                      onChange={(e) => setExaggeration(parseFloat(e.target.value))}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-800 accent-indigo-500 disabled:opacity-50"
+                    />
+                    <div className="mt-1 flex justify-between font-mono text-[10px] text-zinc-400">
+                      <span>0.2 (Sério)</span>
+                      <span>0.55 (Ideal)</span>
+                      <span>1.1 (Dramático)</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span className="font-medium text-indigo-200">
+                        Ritmo / Pausas da voz
+                      </span>
+                      <span className="rounded-md bg-surface-950 px-2 py-0.5 font-mono font-semibold text-indigo-300">
+                        {cfgWeight.toFixed(2)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.15}
+                      max={0.85}
+                      step={0.05}
+                      disabled={isJobRunning}
+                      value={cfgWeight}
+                      onChange={(e) => setCfgWeight(parseFloat(e.target.value))}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-800 accent-indigo-500 disabled:opacity-50"
+                    />
+                    <div className="mt-1 flex justify-between font-mono text-[10px] text-zinc-400">
+                      <span>0.15 (Mais pausado)</span>
+                      <span>0.45</span>
+                      <span>0.85 (Mais rápido)</span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Speed Slider */}
               <div>
@@ -592,7 +649,7 @@ export function GeneratorTab({
                 <p className="text-xs text-zinc-400">
                   Motor:{" "}
                   <strong className="text-zinc-200">
-                    {ENGINE_META[activeJob.engine]?.shortName ?? activeJob.engine}
+                    {getEngineShortName(activeJob.engine)}
                   </strong>{" "}
                   · Voz: <strong className="text-zinc-200">{activeJob.voice_name}</strong> ·
                   Idioma:{" "}
@@ -715,7 +772,7 @@ export function GeneratorTab({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium text-zinc-200">{job.voice_name}</span>
                     <span className="rounded bg-surface-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
-                      {ENGINE_META[job.engine]?.shortName ?? job.engine}
+                      {getEngineShortName(job.engine)}
                     </span>
                     <span className="font-mono text-[10px] uppercase text-zinc-500">
                       {job.language}

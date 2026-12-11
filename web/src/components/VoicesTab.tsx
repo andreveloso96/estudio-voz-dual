@@ -249,7 +249,7 @@ export function VoicesTab({
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-300">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   Duração detectada: {localDuration.toFixed(1)}s. Para melhor clonagem no
-                  F5-TTS e Fish Speech, recomenda-se entre 10 e 20 segundos.
+                  Chatterbox e no XTTS-v2, recomenda-se entre 10 e 20 segundos.
                 </p>
               )}
             </div>

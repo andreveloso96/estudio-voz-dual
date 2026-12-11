@@ -12,7 +12,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { ENGINE_META, type HealthResponse } from "@/lib/types";
+import { getEngineShortName, type HealthResponse } from "@/lib/types";
 import { normalizeBaseUrl } from "@/lib/api";
 
 interface TopBarProps {
@@ -60,9 +60,7 @@ export function TopBar({
     }
   };
 
-  const loadedEngineLabel = health?.loaded_engine
-    ? ENGINE_META[health.loaded_engine]?.shortName ?? health.loaded_engine
-    : "VRAM Livre";
+  const loadedEngineLabel = getEngineShortName(health?.loaded_engine);
 
   const vramText = health?.gpu
     ? `${health.gpu.vram_used_gb.toFixed(1)} / ${health.gpu.vram_total_gb.toFixed(1)} GB`
@@ -87,7 +85,7 @@ export function TopBar({
                 </span>
               </div>
               <p className="text-xs text-zinc-400">
-                F5-TTS PT-BR &amp; Fish Speech 1.5 · Áudios Longos 30–40 min
+                Chatterbox (com Emoção) &amp; XTTS-v2 · Áudios Longos 30–40 min
               </p>
             </div>
           </div>
@@ -180,9 +178,9 @@ export function TopBar({
             <span className="text-zinc-400">VRAM:</span>
             <span
               className={`font-medium ${
-                health?.loaded_engine === "f5_ptbr"
+                health?.loaded_engine === "chatterbox"
                   ? "text-indigo-300"
-                  : health?.loaded_engine === "fish_15"
+                  : health?.loaded_engine === "xtts_v2"
                     ? "text-fuchsia-300"
                     : "text-zinc-300"
               }`}
