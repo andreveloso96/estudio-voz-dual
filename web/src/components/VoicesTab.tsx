@@ -312,6 +312,17 @@ export function VoicesTab({
               </div>
             )}
 
+            {!isOnline && (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span>
+                  O botão abaixo está desativado porque o motor está <strong>Offline</strong>.
+                  Clique em <strong>&ldquo;Ligar Motor Grátis no Colab&rdquo;</strong> lá no
+                  topo da página primeiro!
+                </span>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={isUploading || !isOnline}
