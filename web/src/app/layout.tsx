@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "EstúdioVoz Dual — Clonagem de Voz e Áudios Longos (F5-TTS & Fish Speech 1.5)",
+  title: "EstúdioVoz Dual — Clonagem de Voz Profissional (Chatterbox & XTTS-v2)",
   description:
-    "Plataforma web gratuita para geração de áudios longos (30–40 min) com clonagem de voz e motores intercambiáveis F5-TTS PT-BR e Fish Speech 1.5 rodando no Google Colab GPU T4.",
+    "Plataforma web gratuita para geração de áudios longos (30–40 min) com clonagem de voz e controle de emoção usando Chatterbox Multilingual e XTTS-v2 no Google Colab GPU T4.",
 };
 
 export default function RootLayout({
