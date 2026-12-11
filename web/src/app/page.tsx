@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AudioLines, Mic, Sparkles } from "lucide-react";
+import { AudioLines, ExternalLink, Mic, Sparkles, Zap } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { VoicesTab } from "@/components/VoicesTab";
 import { GeneratorTab } from "@/components/GeneratorTab";
@@ -16,6 +16,9 @@ import type { HealthResponse, VoiceItem } from "@/lib/types";
 
 type ActiveTab = "generator" | "voices";
 
+const COLAB_NOTEBOOK_URL =
+  "https://colab.research.google.com/github/andreveloso96/estudio-voz-dual/blob/main/colab/Motor_Voz_Dual_Gratis.ipynb";
+
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("generator");
   const [apiUrl, setApiUrl] = useState<string>("");
@@ -27,8 +30,21 @@ export default function HomePage() {
   const [isLoadingVoices, setIsLoadingVoices] = useState<boolean>(false);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>("");
 
-  // Load persisted Cloudflare Tunnel URL on mount
+  // Auto-connect when opened from Colab's magic button (?api=https://xxxx.trycloudflare.com)
+  // or restore saved URL from localStorage
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlFromQuery = normalizeBaseUrl(params.get("api") ?? "");
+
+    if (urlFromQuery) {
+      localStorage.setItem(STORAGE_API_URL_KEY, urlFromQuery);
+      setApiUrl(urlFromQuery);
+      // Clean ?api=... from address bar for a neat URL
+      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+      window.history.replaceState({}, "", cleanUrl);
+      return;
+    }
+
     const saved = localStorage.getItem(STORAGE_API_URL_KEY);
     const fallback = process.env.NEXT_PUBLIC_DEFAULT_API_URL ?? "";
     const initial = normalizeBaseUrl(saved || fallback);
@@ -133,22 +149,51 @@ export default function HomePage() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        {/* Connection hint banner when no URL set */}
-        {!apiUrl && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-3.5 text-xs text-indigo-100">
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 shrink-0 text-indigo-400" />
-              <span>
-                Execute o notebook{" "}
-                <code className="rounded bg-surface-950/70 px-1.5 py-0.5 font-mono text-indigo-200">
-                  Motor_Voz_Dual_Gratis.ipynb
-                </code>{" "}
-                no Google Colab (GPU T4) e cole a URL{" "}
-                <code className="rounded bg-surface-950/70 px-1.5 py-0.5 font-mono text-indigo-200">
-                  https://xxxx.trycloudflare.com
-                </code>{" "}
-                na barra superior.
-              </span>
+        {/* Friendly one-click Colab guide whenever engine is Offline */}
+        {!isOnline && (
+          <div className="mb-6 rounded-2xl border border-indigo-500/35 bg-gradient-to-br from-indigo-950/60 via-surface-900 to-surface-900 p-5 shadow-lg shadow-indigo-950/30">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-indigo-400" />
+                  <h2 className="text-sm font-semibold text-white">
+                    O motor gratuito de voz está desligado no momento
+                  </h2>
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-300">
+                  Para clonar vozes e gerar áudios de graça, ligue o motor no Google Colab em 3
+                  cliques — <strong>você não precisa copiar nenhum link!</strong>
+                </p>
+                <ol className="space-y-1 pl-4 text-xs text-zinc-400 list-decimal">
+                  <li>
+                    Clique no botão <strong className="text-zinc-200">Ligar Motor Grátis</strong>{" "}
+                    ao lado para abrir o Google Colab.
+                  </li>
+                  <li>
+                    Aperte o botão <strong className="text-zinc-200">▶ Play</strong> no primeiro
+                    bloco e aguarde alguns minutinhos.
+                  </li>
+                  <li>
+                    Quando aparecer o botão verde{" "}
+                    <strong className="text-emerald-300">
+                      &ldquo;Abrir minha plataforma já conectada&rdquo;
+                    </strong>
+                    , clique nele — este site abrirá já{" "}
+                    <strong className="text-emerald-300">Online</strong>!
+                  </li>
+                </ol>
+              </div>
+
+              <a
+                href={COLAB_NOTEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500"
+              >
+                <Zap className="h-4 w-4" />
+                Ligar Motor Grátis no Colab
+                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+              </a>
             </div>
           </div>
         )}
