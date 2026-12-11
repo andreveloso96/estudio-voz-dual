@@ -1,4 +1,4 @@
-export type EngineId = "f5_ptbr" | "fish_15";
+export type EngineId = "chatterbox" | "xtts_v2";
 export type LanguageCode = "pt" | "es" | "en";
 
 export interface GpuInfo {
@@ -9,12 +9,12 @@ export interface GpuInfo {
 
 export interface HealthResponse {
   status: "online" | string;
-  loaded_engine: EngineId | null;
+  loaded_engine: EngineId | string | null;
   engine_status: "idle" | "loading" | "ready" | "generating" | string;
   gpu: GpuInfo | null;
   engines_available: {
-    f5_ptbr: boolean;
-    fish_15: boolean;
+    chatterbox?: boolean;
+    xtts_v2?: boolean;
   };
   drive_dir: string;
 }
@@ -40,6 +40,8 @@ export interface GenerateRequest {
   text: string;
   speed: number;
   paragraph_pause: number;
+  exaggeration?: number;
+  cfg_weight?: number;
 }
 
 export interface GenerateResponse {
@@ -60,7 +62,7 @@ export type JobStatus =
 export interface JobInfo {
   job_id: string;
   status: JobStatus;
-  engine: EngineId;
+  engine: string;
   language: LanguageCode;
   voice_id: string;
   voice_name: string;
@@ -90,23 +92,31 @@ export const ENGINE_META: Record<
     highlight: string;
   }
 > = {
-  f5_ptbr: {
-    name: "F5-TTS PT-BR",
-    shortName: "F5-TTS PT-BR",
-    badge: "Nativo PT-BR",
+  chatterbox: {
+    name: "Chatterbox Multilingual",
+    shortName: "Chatterbox",
+    badge: "Recomendado · Emoção",
     description:
-      "Foco em Português Brasileiro nativo, dicção natural e narração longa super estável.",
-    highlight: "Checkpoint firstpixel/F5-TTS-pt-br",
+      "Motor mais natural e humano (Resemble AI). Permite controlar o nível de emoção e dramaticidade em PT-BR, ES e EN.",
+    highlight: "Com controle de Emoção e Ritmo · Ideal para YouTube",
   },
-  fish_15: {
-    name: "Fish Speech 1.5",
-    shortName: "Fish Speech 1.5",
-    badge: "Multilíngue",
+  xtts_v2: {
+    name: "XTTS-v2 (Vozes Graves)",
+    shortName: "XTTS-v2",
+    badge: "Timbre Fiel",
     description:
-      "Foco em Multilíngue (PT/ES/EN com a mesma voz clonada) e maior variação dramática.",
-    highlight: "Modelo fishaudio/fish-speech-1.5",
+      "Clonagem de voz muito fiel para vozes masculinas graves e narrações pausadas sem embolar palavras (PT-BR, ES e EN).",
+    highlight: "Coqui XTTS-v2 · Estável em vídeos longos",
   },
 };
+
+export function getEngineShortName(engine: string | null | undefined): string {
+  if (!engine) return "VRAM Livre";
+  if (engine in ENGINE_META) {
+    return ENGINE_META[engine as EngineId].shortName;
+  }
+  return engine;
+}
 
 export const LANGUAGE_OPTIONS: { code: LanguageCode; label: string; native: string }[] = [
   { code: "pt", label: "Português", native: "PT-BR" },
